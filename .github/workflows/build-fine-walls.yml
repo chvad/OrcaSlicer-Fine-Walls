@@ -1,0 +1,36 @@
+name: Build fine-wall OrcaSlicer
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install OrcaSlicer build dependencies
+        run: |
+          sudo ./build_linux.sh -ur
+
+      - name: Build modified OrcaSlicer
+        run: |
+          ./build_linux.sh -rdsi -j4
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: orca-slicer-fine-walls-linux
+          path: |
+            build/src/Release/orca-slicer
+          if-no-files-found: error
